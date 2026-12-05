@@ -1,0 +1,80 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>My Album</title>
+
+    <script type="text/javascript">
+
+        function changeColor(color) {
+            document.body.style.backgroundColor = color;
+        }
+
+        var albumSize = 3;
+        var currImg = 1;
+
+        function nextImage() {
+
+            if (currImg < albumSize) {
+                currImg++;
+            }
+            else {
+                currImg = 1;
+            }
+
+            document.getElementById("album").src =
+                "images/WhatsApp Image 2026-10-10 at 18.59." +
+                (currImg == 1 ? "10" : currImg == 2 ? "22" : "34") + ".jpeg";
+        }
+
+        function prevImage() {
+
+            if (currImg > 1) {
+                currImg--;
+            }
+            else {
+                currImg = albumSize;
+            }
+
+            document.getElementById("album").src =
+                "images/WhatsApp Image 2026-10-10 at 18.59." +
+                (currImg == 1 ? "10" : currImg == 2 ? "22" : "34") + ".jpeg";
+        }
+
+    </script>
+</head>
+
+<body>
+
+    <div align="center">
+
+        <h1>My Album</h1>
+
+        <button onclick="changeColor('red')">Red</button>
+
+        <button onclick="changeColor('blue')">Blue</button>
+
+        <button onclick="changeColor('green')">Green</button>
+
+        <br />
+        <br />
+        <br />
+
+        <a href="#" onclick="prevImage(); return false;">Prev</a>
+
+        
+
+        <a href="#" onclick="nextImage(); return false;">Next</a>
+
+        <br />
+        <br />
+
+        <img id="album"
+             src="images/WhatsApp Image 2026-10-10 at 18.59.10.jpeg"
+             alt="first image"
+             height="300" />
+
+    </div>
+
+</body>
+</html>
