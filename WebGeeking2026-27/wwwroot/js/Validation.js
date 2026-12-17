@@ -1,317 +1,370 @@
-﻿
-window.onload = pageInitilize;
+﻿// קובץ אימות נתונים ואתחול תאריכים לטופס הרשמה (validation.js)
 
-// Initialize all select elements
+// פונקציית עזר: בדיקה האם שנה היא שנה מעוברת
+// מתחלקת ב-4 ללא שארית ואינה מתחלקת ב-100,
+// אלא אם כן היא מתחלקת ב-400 ללא שארית.
+function isLeapYear(uYear) {
+    if ((uYear % 4 === 0 && uYear % 100 !== 0) || (uYear % 400 === 0)) {
+        return true; // שנה מעוברת: בפברואר יש עד 29 ימים
+    }
+    return false; // שנה רגילה: בפברואר יש עד 28 ימים
+}
+
+// אתחול תיבות התאריך (קוראים קודם לשנה ולחודש, ואז לימים לפי החודש והשנה)
+
 function pageInitilize() {
-    mobilePrefInitilize();
-    dayInitilize();
-    monthInitilize();
     yearInitilize();
+    monthInitilize();
+    dayInitilize();
 }
 
-// Initialize phone prefixes
-function mobilePrefInitilize() {
-    var prefs = ["050", "052", "053", "054"];
-    var mPref = document.getElementById("prefix");
-
-    for (var i = 0; i < prefs.length; i++) {
-        var option = document.createElement("option");
-        option.value = prefs[i];
-        option.text = prefs[i];
-        mPref.appendChild(option);
-    }
-}
-
-// Initialize days
-function dayInitilize() {
-    var bDay = document.getElementById("day");
-
-    for (var i = 1; i <= 31; i++) {
-        var option = document.createElement("option");
-        option.value = i;
-        option.text = i;
-        bDay.appendChild(option);
-    }
-}
-
-// Initialize months
-function monthInitilize() {
-    var bMonth = document.getElementById("month");
-
-    for (var i = 1; i <= 12; i++) {
-        var option = document.createElement("option");
-        option.value = i;
-        option.text = i;
-        bMonth.appendChild(option);
-    }
-}
-
-// Initialize years
+// מילוי רשימת השנים מהשנה המקסימלית המותרת אחורה
 function yearInitilize() {
     var bYear = document.getElementById("year");
+    if (!bYear) return;
 
-    var currentYear = new Date().getFullYear();
+    bYear.innerHTML = "";
+    const minAge = 15;
+    const currentYear = new Date().getFullYear();
+    const maxYear = currentYear - minAge;
+    const minYear = currentYear - 122;
 
-    for (var i = currentYear; i >= 1900; i--) {
+    for (var i = maxYear; i >= minYear; i--) {
         var option = document.createElement("option");
         option.value = i;
         option.text = i;
         bYear.appendChild(option);
     }
-}
 
-// Show or hide password
-function showPassword() {
-    var pass = document.getElementById("uPass");
-
-    if (pass.type === "password") {
-        pass.type = "text";
-    }
-    else {
-        pass.type = "password";
+    // בחירת שנת ברירת מחדל למשל גיל 20 אם קיימת ברשימה
+    var defaultYear = currentYear - 20;
+    if (defaultYear >= minYear && defaultYear <= maxYear) {
+        bYear.value = defaultYear;
     }
 }
 
-// Main validation function
-function validate() {
+// מילוי רשימת החודשים
+function monthInitilize() {
+    var bMonth = document.getElementById("month");
+    if (!bMonth) return;
 
-    var fname = fNameOk();
-    var lname = lNameOk();
-    var email = emailOk();
-    var password = passwordOk();
-    var confirmPassword = confirmPasswordOk();
-    var phone = phoneOk();
-    var date = dateOk();
-    var gender = genderOk();
-    var terms = termsOk();
+    var monthNames = [
+        "ינואר",
+        "פברואר",
+        "מרץ",
+        "אפריל",
+        "מאי",
+        "יוני",
+        "יולי",
+        "אוגוסט",
+        "ספטמבר",
+        "אוקטובר",
+        "נובמבר",
+        "דצמבר"
+    ];
 
-    var result = fname && lname && email && password &&
-        confirmPassword && phone && date && gender && terms;
+    bMonth.innerHTML = "";
 
-    return result;
+    for (var i = 0; i < monthNames.length; i++) {
+        var option = document.createElement("option");
+        option.value = i + 1;
+        option.text = monthNames[i];
+        bMonth.appendChild(option);
+    }
+
+    // ברירת מחדל: ינואר אינדקס 0
+    bMonth.selectedIndex = 0;
 }
 
-// Reset error
-function resetError(controlName) {
+// מילוי רשימת הימים לפי החודש והשנה שנבחרו 
+function dayInitilize() {
+    var bDay = document.getElementById("day");
+    var bMonth = document.getElementById("month");
+    var bYear = document.getElementById("year");
+    if (!bDay || !bMonth || !bYear) return;
 
-    var control = document.getElementById(controlName);
-    var errorControl = document.getElementById(controlName + "_error");
+    var oldDay = bDay.value;
+    var numOfDays = 31;
+    var monthVal = bMonth.value;
+    var yearVal = parseInt(bYear.value, 10);
 
-    if (control != null) {
-        control.style.borderColor = "";
+    switch (monthVal) {
+        case "4":
+        case "6":
+        case "9":
+        case "11":
+            numOfDays = 30;
+            break;
+
+        case "2":
+            if (!isNaN(yearVal) && isLeapYear(yearVal)) {
+                numOfDays = 29;
+            } else {
+                numOfDays = 28;
+            }
+            break;
     }
 
-    if (errorControl != null) {
-        errorControl.innerHTML = "";
+    bDay.innerHTML = "";
+
+    for (var i = 1; i <= numOfDays; i++) {
+        var option = document.createElement("option");
+        option.value = i;
+        option.text = i;
+        bDay.appendChild(option);
+    }
+
+    // שמירה על היום שנבחר קודם אם הוא עדיין קיים בחודש החדש
+    if (oldDay !== "" && parseInt(oldDay, 10) <= numOfDays) {
+        bDay.value = oldDay;
     }
 }
 
-// Show error
-function showError(controlName, errorMessage) {
+// בדיקת שם פרטי: שדה חובה לא ריק ולא רווחים בלבד)
+function fnameOK() {
+    var fname = document.getElementById("fname");
+    var err = document.getElementById("fnameError");
 
-    var control = document.getElementById(controlName);
-    var errorControl = document.getElementById(controlName + "_error");
+    fname.style.borderColor = "";
+    err.innerHTML = "";
 
-    if (control != null) {
-        control.style.borderColor = "Red";
-    }
-
-    if (errorControl != null) {
-        errorControl.innerHTML = errorMessage;
-    }
-}
-
-// First name validation
-function fNameOk() {
-
-    var fname = document.getElementById("fName");
-
-    resetError("fName");
-
-    if (fname.value.trim().length == 0) {
-        showError("fName", "חסר שם פרטי!");
-        return false;
-    }
-
-    if (!/^[a-zA-Zא-ת\s]+$/.test(fname.value.trim())) {
-        showError("fName", "שם פרטי יכול להכיל אותיות בלבד!");
+    if (fname.value.trim() === "") {
+        fname.style.borderColor = "red";
+        err.innerHTML = "*שדה חובה";
         return false;
     }
 
     return true;
 }
 
-// Last name validation
-function lNameOk() {
+// בדיקת שם משפחה: שדה חובה לא ריק ולא רווחים בלבד
+function lnameOK() {
+    var lname = document.getElementById("lname");
+    var err = document.getElementById("lnameError");
 
-    var lname = document.getElementById("lName");
+    lname.style.borderColor = "";
+    err.innerHTML = "";
 
-    resetError("lName");
-
-    if (lname.value.trim().length == 0) {
-        showError("lName", "חסר שם משפחה!");
-        return false;
-    }
-
-    if (!/^[a-zA-Zא-ת\s]+$/.test(lname.value.trim())) {
-        showError("lName", "שם משפחה יכול להכיל אותיות בלבד!");
+    if (lname.value.trim() === "") {
+        lname.style.borderColor = "red";
+        err.innerHTML = "*שדה חובה";
         return false;
     }
 
     return true;
 }
 
-// Email validation
-function emailOk() {
 
-    var email = document.getElementById("uEmail");
+//  שדה חובה + מבנה תקין של כתובת אימייל
 
-    resetError("uEmail");
+function emailOK() {
+    var email = document.getElementById("Email");
+    var err = document.getElementById("emailError");
 
-    if (email.value.trim().length == 0) {
-        showError("uEmail", "חסר אימייל!");
+    email.style.borderColor = "";
+    err.innerHTML = "";
+
+    var val = email.value.trim();
+
+    if (val === "") {
+        email.style.borderColor = "red";
+        err.innerHTML = "*שדה חובה";
         return false;
     }
 
     var emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-    if (!emailPattern.test(email.value.trim())) {
-        showError("uEmail", "כתובת אימייל לא תקינה!");
+    if (!emailPattern.test(val)) {
+        email.style.borderColor = "red";
+        err.innerHTML = "*כתובת Email לא תקינה";
         return false;
     }
 
     return true;
 }
 
-// Password validation
-function passwordOk() {
+// בדיקת סיסמה: חובה, לפחות 6 תווים, אותיות אנגלית וספרות בלבד
+function upassOK() {
+    var pass = document.getElementById("Password");
+    var err = document.getElementById("passwordError");
 
-    var password = document.getElementById("uPass");
+    pass.style.borderColor = "";
+    err.innerHTML = "";
 
-    resetError("uPass");
+    var val = pass.value;
 
-    if (password.value.length == 0) {
-        showError("uPass", "חסרה סיסמה!");
+    if (val === "") {
+        pass.style.borderColor = "red";
+        err.innerHTML = "*שדה חובה";
         return false;
     }
 
-    if (password.value.length < 6) {
-        showError("uPass", "הסיסמה חייבת להכיל לפחות 6 תווים!");
+    if (val.length < 6) {
+        pass.style.borderColor = "red";
+        err.innerHTML = "*אורך סיסמה לפחות 6 תווים";
         return false;
     }
 
-    return true;
-}
-
-// Confirm password validation
-function confirmPasswordOk() {
-
-    var confirmPassword = document.getElementById("confirmPassword");
-    var password = document.getElementById("uPass");
-
-    resetError("confirmPassword");
-
-    if (confirmPassword.value.length == 0) {
-        showError("confirmPassword", "חסר אימות סיסמה!");
-        return false;
-    }
-
-    if (confirmPassword.value != password.value) {
-        showError("confirmPassword", "הסיסמאות אינן תואמות!");
+    var englishAndDigits = /^[A-Za-z0-9]+$/;
+    if (!englishAndDigits.test(val)) {
+        pass.style.borderColor = "red";
+        err.innerHTML = "*הסיסמה מורכבת מאותיות באנגלית וספרות בלבד";
         return false;
     }
 
     return true;
 }
 
-// Phone validation
-function phoneOk() {
 
-    var phone = document.getElementById("uMobile");
+// בדיקת אימות סיסמה: חובה + זהה לסיסמה
 
-    resetError("uMobile");
+function confirmPassOK() {
+    var pass = document.getElementById("Password");
+    var confirmPass = document.getElementById("confirmPassword");
+    var err = document.getElementById("confirmPasswordError");
 
-    if (phone.value.length == 0) {
-        showError("uMobile", "חסר טלפון!");
+    confirmPass.style.borderColor = "";
+    err.innerHTML = "";
+
+    if (confirmPass.value === "") {
+        confirmPass.style.borderColor = "red";
+        err.innerHTML = "*שדה חובה";
         return false;
     }
 
-    if (!/^[0-9]{7}$/.test(phone.value)) {
-        showError("uMobile", "יש להזין בדיוק 7 ספרות!");
-        return false;
-    }
-
-    return true;
-}
-
-// Birth date validation
-function dateOk() {
-
-    var day = document.getElementById("day");
-    var month = document.getElementById("month");
-    var year = document.getElementById("year");
-
-    var error = document.getElementById("date_error");
-
-    error.innerHTML = "";
-
-    day.style.borderColor = "";
-    month.style.borderColor = "";
-    year.style.borderColor = "";
-
-    if (day.value == "" || month.value == "" || year.value == "") {
-        error.innerHTML = "יש לבחור תאריך לידה!";
-        return false;
-    }
-
-    var date = new Date(year.value, month.value - 1, day.value);
-
-    if (date.getFullYear() != Number(year.value) ||
-        date.getMonth() != Number(month.value) - 1 ||
-        date.getDate() != Number(day.value) ||
-        date >= new Date()) {
-
-        error.innerHTML = "תאריך לידה לא תקין!";
-        day.style.borderColor = "Red";
-        month.style.borderColor = "Red";
-        year.style.borderColor = "Red";
-
+    if (confirmPass.value !== pass.value) {
+        confirmPass.style.borderColor = "red";
+        err.innerHTML = "*הסיסמאות אינן תואמות";
         return false;
     }
 
     return true;
 }
 
-// Gender validation
-function genderOk() {
+// בדיקת טלפון נייד: חובה + בדיוק 7 ספרות ללא קידומת
+function mobileOK() {
+    var mobile = document.getElementById("uMobile");
+    var err = document.getElementById("mobileError");
 
+    mobile.style.borderColor = "";
+    err.innerHTML = "";
+
+    var val = mobile.value.trim();
+
+    if (val === "") {
+        mobile.style.borderColor = "red";
+        err.innerHTML = "*שדה חובה";
+        return false;
+    }
+
+    var sevenDigits = /^\d{7}$/;
+    if (!sevenDigits.test(val)) {
+        mobile.style.borderColor = "red";
+        err.innerHTML = "*אורך מספר טלפון 7 ספרות (ללא קידומת)";
+        return false;
+    }
+
+    return true;
+}
+
+// בדיקת תאריך לידה: וידוא שיש ערכים תקינים ביום, בחודש ובשנה
+function bdateOK() {
+    var dayEl = document.getElementById("day");
+    var monthEl = document.getElementById("month");
+    var yearEl = document.getElementById("year");
+    var err = document.getElementById("bDateError");
+
+    dayEl.style.borderColor = "";
+    monthEl.style.borderColor = "";
+    yearEl.style.borderColor = "";
+    err.innerHTML = "";
+
+    if (dayEl.value === "" || monthEl.value === "" || yearEl.value === "") {
+        if (dayEl.value === "") dayEl.style.borderColor = "red";
+        if (monthEl.value === "") monthEl.style.borderColor = "red";
+        if (yearEl.value === "") yearEl.style.borderColor = "red";
+        err.innerHTML = "*יש לבחור יום, חודש ושנה";
+        return false;
+    }
+
+    var day = parseInt(dayEl.value, 10);
+    var month = parseInt(monthEl.value, 10);
+    var year = parseInt(yearEl.value, 10);
+    var maxDays = 31;
+
+    if (month === 4 || month === 6 || month === 9 || month === 11) {
+        maxDays = 30;
+    } else if (month === 2) {
+        maxDays = isLeapYear(year) ? 29 : 28;
+    }
+
+    if (day > maxDays) {
+        dayEl.style.borderColor = "red";
+        err.innerHTML = "*בחודש זה יש עד " + maxDays + " ימים";
+        return false;
+    }
+
+    return true;
+}
+
+// בדיקת מגדר: מקיף באדום  (genderBox) כשאין בחירה
+function genderOK() {
     var male = document.getElementById("male");
     var female = document.getElementById("female");
+    var genderBox = document.getElementById("genderBox");
+    var err = document.getElementById("genderError");
 
-    var error = document.getElementById("gender_error");
-
-    error.innerHTML = "";
+    err.innerHTML = "";
+    if (genderBox) {
+        genderBox.style.border = "1px solid black";
+    }
 
     if (!male.checked && !female.checked) {
-        error.innerHTML = "יש לבחור מגדר!";
+        if (genderBox) {
+            genderBox.style.border = "2px solid red";
+        }
+        err.innerHTML = "*יש לבחור מגדר";
         return false;
     }
 
     return true;
 }
 
-// Terms validation
-function termsOk() {
+// בדיקת תקנון: חובה לסמן
+function termsOK() {
+    var terms = document.getElementById("terms");
+    var err = document.getElementById("termsError");
 
-    var terms = document.getElementById("termsID");
-    var error = document.getElementById("terms_error");
-
-    error.innerHTML = "";
+    err.innerHTML = "";
 
     if (!terms.checked) {
-        error.innerHTML = "יש לאשר את תנאי השימוש!";
+        err.innerHTML = "*יש לאשר את תנאי השימוש";
         return false;
     }
 
     return true;
+}
+
+// פונקציה ראשית validate()
+function validate() {
+    var isFnameValid = fnameOK();
+    var isLnameValid = lnameOK();
+    var isEmailValid = emailOK();
+    var isPassValid = upassOK();
+    var isConfirmPassValid = confirmPassOK();
+    var isMobileValid = mobileOK();
+    var isBdateValid = bdateOK();
+    var isGenderValid = genderOK();
+    var isTermsValid = termsOK();
+
+    return (
+        isFnameValid &&
+        isLnameValid &&
+        isEmailValid &&
+        isPassValid &&
+        isConfirmPassValid &&
+        isMobileValid &&
+        isBdateValid &&
+        isGenderValid &&
+        isTermsValid
+    );
 }
